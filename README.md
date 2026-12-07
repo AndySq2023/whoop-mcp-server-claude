@@ -1,6 +1,6 @@
 # WHOOP MCP Server — Extended Edition
 
-A Model Context Protocol (MCP) server for WHOOP API integration, extended with persistent token storage, a local HTTP API for web apps, Strava integration, and a conversational Telegram coaching bot.
+A Model Context Protocol (MCP) server for WHOOP API integration, extended with persistent token storage, a local HTTP API for web apps, and Strava integration.
 
 Built on top of [nissand/whoop-mcp-server-claude](https://github.com/nissand/whoop-mcp-server-claude).
 
@@ -13,7 +13,6 @@ Built on top of [nissand/whoop-mcp-server-claude](https://github.com/nissand/who
 | **Persistent tokens** | Access + refresh tokens saved to disk; auto-loaded on startup; silent 401 refresh — no re-auth needed |
 | **Local HTTP API** | REST endpoints on `localhost:3001` for web apps to pull live WHOOP + Strava data |
 | **Strava integration** | Last 7 days of rides (distance, elevation, power, suffer score) via Strava OAuth |
-| **Telegram bot** | Conversational cycling coach on Telegram with live WHOOP + Strava context; 7am daily briefing |
 | **Claude API proxy** | `/api/chat` endpoint so browser apps can call Claude without exposing an API key |
 
 ---
@@ -25,7 +24,6 @@ Built on top of [nissand/whoop-mcp-server-claude](https://github.com/nissand/who
 - WHOOP developer credentials — [developer.whoop.com](https://developer.whoop.com)
 - Strava API credentials — [strava.com/settings/api](https://www.strava.com/settings/api)
 - Anthropic API key — [console.anthropic.com](https://console.anthropic.com)
-- Telegram bot token — create via [@BotFather](https://t.me/BotFather)
 
 ---
 
@@ -56,10 +54,6 @@ STRAVA_REFRESH_TOKEN=your_strava_refresh_token
 
 # Anthropic
 ANTHROPIC_API_KEY=sk-ant-...
-
-# Telegram
-TELEGRAM_BOT_TOKEN=your_bot_token
-TELEGRAM_CHAT_ID=your_chat_id
 ```
 
 #### Getting your Strava refresh token
@@ -80,16 +74,6 @@ TELEGRAM_CHAT_ID=your_chat_id
    ```
 5. Copy `refresh_token` from the response into `.env`
 
-#### Getting your Telegram chat ID
-
-1. Create a bot via [@BotFather](https://t.me/BotFather), copy the token
-2. Send any message to your bot
-3. Run:
-   ```bash
-   curl https://api.telegram.org/botYOUR_TOKEN/getUpdates
-   ```
-4. Copy `message.chat.id` from the response
-
 ### 3. Add to Claude Desktop
 
 Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
@@ -107,16 +91,14 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
         "STRAVA_CLIENT_ID": "...",
         "STRAVA_CLIENT_SECRET": "...",
         "STRAVA_REFRESH_TOKEN": "...",
-        "ANTHROPIC_API_KEY": "sk-ant-...",
-        "TELEGRAM_BOT_TOKEN": "...",
-        "TELEGRAM_CHAT_ID": "..."
+        "ANTHROPIC_API_KEY": "sk-ant-..."
       }
     }
   }
 }
 ```
 
-Restart Claude Desktop. The WHOOP MCP tools will appear and the local HTTP API + Telegram bot will start automatically.
+Restart Claude Desktop. The WHOOP MCP tools will appear and the local HTTP API will start automatically.
 
 ### 4. Authorize WHOOP (first time only)
 
@@ -146,17 +128,6 @@ curl -X POST http://localhost:3001/api/chat \
 
 ---
 
-## Telegram Bot
-
-Once running, your Telegram bot:
-
-- **Responds to any message** with cycling coaching advice, using your live WHOOP recovery and Strava training load as context
-- **Sends a morning briefing at 7am** every day — recovery status + recommended workout
-
-Only messages from your configured `TELEGRAM_CHAT_ID` are processed.
-
----
-
 ## MCP Tools (Claude Desktop)
 
 All original WHOOP MCP tools are available:
@@ -175,7 +146,7 @@ All original WHOOP MCP tools are available:
 
 ```
 src/
-├── index.ts        # Entry point — starts MCP server, HTTP API, Telegram bot
+├── index.ts        # Entry point — starts MCP server, HTTP API
 ├── mcp-server.ts   # MCP tool definitions and handlers
 ├── whoop-api.ts    # WHOOP API client with persistent token storage
 └── types.ts        # TypeScript types
@@ -185,7 +156,7 @@ src/
 
 ## Credits
 
-Original server by [nissand](https://github.com/nissand/whoop-mcp-server-claude). Extended with persistent auth, Strava, Telegram, and local HTTP API.
+Original server by [nissand](https://github.com/nissand/whoop-mcp-server-claude). Extended with persistent auth, Strava, and local HTTP API.
 
 ## License
 
